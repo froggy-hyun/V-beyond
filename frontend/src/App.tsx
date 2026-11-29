@@ -9,7 +9,7 @@ import StockHealthComparisons from './StockHealthComparisons'
 import StockProductPerformance from './StockProductPerformance'
 import { ProductMatchGrid } from './ProductComparisonCard'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ChevronLeft, ChevronRight, Cookie, Droplets, Flame, FlaskConical, GitCompareArrows, Heart, Home as HomeIcon, Menu, Search as SearchIcon, Shield, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Cookie, Droplets, Flame, FlaskConical, GitCompareArrows, Heart, Home as HomeIcon, Menu, Search as SearchIcon, Shield, Sparkles, X } from 'lucide-react'
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { api, bases, categories, criteria, currency, formatFact, nutritionBasis, pathFor, percent, quoteStatus, quoteTime, relations, tone, useData, useMarketMode, useQuotes } from './api'
 import type { Candle, Category, Comparison, Criterion, Fact, HealthAssessment, Match, Product, Stock } from './api'
@@ -18,6 +18,7 @@ import wordmark from './assets/brand/wordmark.png'
 import lockup from './assets/brand/lockup.png'
 import watchlist from './assets/brand/watchlist.png'
 import discovery from './assets/brand/discovery.png'
+import { Tutorial, useTutorial } from './Tutorial'
 
 const Chart = lazy(() => import('./Chart'))
 
@@ -36,6 +37,8 @@ const criterionIcon = (criterion: Criterion) => {
 
 export default function App() {
   const location = useLocation()
+  const tour = useTutorial()
+  const pathname = tour.step?.path.split('?')[0] ?? location.pathname
   useEffect(() => { window.scrollTo(0, 0) }, [location.pathname])
   const links = [['/', '홈', HomeIcon], ['/watchlist', '관심', Heart], ['/search', '검색', SearchIcon],
     ['/menu', '메뉴', Menu]] as const
@@ -43,15 +46,15 @@ export default function App() {
     <header className="top"><div className="top-inner">
       <Link to="/" className="brand"><img src={wordmark} alt="V beyond" width={650} height={199} /></Link>
       <nav aria-label="주 메뉴">{links.map(([to, label, Icon]) =>
-        <NavLink key={label} to={to} end>
+        <NavLink key={label} to={to} end className={({ isActive }) => (tour.step ? pathname === to : isActive) ? 'active' : undefined}>
           <Icon size={19} aria-hidden /><span>{label}</span>
         </NavLink>)}</nav>
-      {location.pathname !== '/' && location.pathname !== '/search' && <div className="header-tools">
+      {pathname !== '/' && pathname !== '/search' && <div className="header-tools">
         <Link to="/search" className="header-search" aria-label="통합 검색"><SearchIcon size={21} aria-hidden /></Link>
       </div>}
     </div></header>
-    <main className="shell">
-      <div className="route-content" key={location.pathname}><Routes>
+    <main className="shell" data-guiding={!!tour.step}>
+      <div className="route-content" key={pathname}><Routes location={tour.path ?? location}>
         <Route index element={<MarketPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="health" element={<HealthPage />} />
@@ -61,9 +64,9 @@ export default function App() {
         <Route path="products/:id" element={<ProductPage />} />
         <Route path="products/:id/alternatives" element={<AlternativePage />} />
         <Route path="compare" element={<CompanyCompare />} />
-        <Route path="ai" element={<Discovery />} />
+        <Route path="ai" element={<Discovery demonstrate={!!tour.step} />} />
         <Route path="watchlist" element={<Watchlist />} />
-        <Route path="menu" element={<MenuPage />} />
+        <Route path="menu" element={<MenuPage onTutorial={tour.start} />} />
         <Route path="*" element={<Empty>페이지를 찾을 수 없습니다. <Link to="/">시장으로</Link></Empty>} />
       </Routes></div>
       <footer>
@@ -71,10 +74,11 @@ export default function App() {
         <p>제1회 하나증권 청년금융아이디어 공모전 최성현</p>
       </footer>
     </main>
+    {tour.stage !== null && <Tutorial tour={tour} />}
   </>
 }
 
-function MenuPage() {
+function MenuPage({ onTutorial }: { onTutorial: () => void }) {
   const groups = [
     ['주식', [['/watchlist', '관심종목', Heart], ['/find-stocks', '종목 찾기', SearchIcon],
       ['/health', '건강 이슈 성분으로 종목 찾기', FlaskConical], ['/compare', '기업 비교', GitCompareArrows]]],
@@ -86,6 +90,11 @@ function MenuPage() {
         <Icon size={20} aria-hidden /><span>{label}</span><ChevronRight size={16} aria-hidden />
       </Link>)}
     </section>)}
+    <section className="panel menu-group"><h2>이용 안내</h2>
+      <button id="replay-tutorial" type="button" onClick={onTutorial}>
+        <BookOpen size={20} aria-hidden /><span>튜토리얼 다시 보기</span><ChevronRight size={16} aria-hidden />
+      </button>
+    </section>
   </div>
 }
 
@@ -306,9 +315,21 @@ function CompanyCompare() {
 }
 
 type DiscoverResult = { filters: { category: Category; criterion: Criterion } | null; results: Match[]; method: string; message: string; explanation?: string }
-function Discovery() {
+function Discovery({ demonstrate }: { demonstrate: boolean }) {
   const [params, setParams] = useSearchParams()
   const [question, setQuestion] = useState('')
+  const example = '나트륨이 낮은 라면을 찾고 싶어요.'
+  const [letters, setLetters] = useState(0)
+  useEffect(() => {
+    if (!demonstrate) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setLetters(example.length); return }
+    let count = 0
+    const timer = window.setInterval(() => {
+      setLetters(++count)
+      if (count === example.length) window.clearInterval(timer)
+    }, 75)
+    return () => window.clearInterval(timer)
+  }, [demonstrate])
   const natural = useMutation({ mutationFn: (value: string) => api<DiscoverResult>('/ai/discover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: value }) }) })
   const options = useData<Partial<Record<Category, Criterion[]>>>('/ai/discovery-options')
   const categoryValue = params.get('category') ?? natural.data?.filters?.category
@@ -329,7 +350,7 @@ function Discovery() {
   const result = natural.data ?? manual.data
   return <div className="page"><div className="discovery-heading"><h1>AI 상품 탐색</h1><img src={discovery} alt="" width={217} height={278} /></div>
     <section className="panel"><form className="ask" onSubmit={submit}><label htmlFor="question">어떤 상품을 찾고 있나요?</label>
-      <textarea id="question" rows={3} value={question} maxLength={240} placeholder="예: 나트륨이 낮은 라면을 찾고 싶어요." onChange={event => setQuestion(event.target.value)} />
+      <textarea id="question" rows={3} value={question} maxLength={240} placeholder={demonstrate ? example.slice(0, letters) : '예: ' + example} onChange={event => setQuestion(event.target.value)} />
       <div className="tags">{prompts.map(prompt => <button type="button" key={prompt} disabled={natural.isPending} onClick={() => run(prompt)}>{prompt}</button>)}</div>
       <button className="primary" disabled={natural.isPending || !question.trim()} type="submit"><Sparkles size={17} /> {natural.isPending ? '상품을 찾고 있습니다…' : '상품 찾아보기'}</button></form></section>
     <section className="panel"><h2>탐색 조건</h2>

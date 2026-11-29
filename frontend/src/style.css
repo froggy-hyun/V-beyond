@@ -61,7 +61,7 @@ small { display: block; color: var(--muted); font-size: .75rem; font-weight: 490
 @keyframes page-in { from { opacity: .8; transform: translateY(3px) } to { opacity: 1; transform: none } }
 .top nav a, .market-tabs button, .density-toggle button, .stock-preview-action,
 .stock-row, .product-card, .tags :is(button, a), .segmented button, .primary, .icon-btn,
-.header-search, .market-search, .search-field, .search-tabs button, .menu-group a {
+.header-search, .market-search, .search-field, .search-tabs button, .menu-group :is(a, button) {
   transition: background-color var(--motion), color var(--motion), border-color var(--motion);
 }
 
@@ -355,7 +355,7 @@ a.performance-brand-card:hover { background: var(--surface); border-color: var(-
 .product-photo { flex: none; display: grid; place-items: center; width: 56px; aspect-ratio: 1; padding: 3px; border: 1px solid #eef0f1; border-radius: 8px; background: #fff }
 .product-heading .product-photo, .product-heading .product-icon { width: clamp(96px, 25vw, 164px); height: auto; aspect-ratio: 1; padding: 6px }
 .product-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 70px; border-top: 1px solid var(--line); padding: 7px 0 }
-.product-card:hover, .menu-group a:hover { background: #f7faf9 }
+.product-card:hover, .menu-group :is(a, button):hover { background: #f7faf9 }
 .product-card strong { display: block; overflow-wrap: anywhere; font-size: .91rem; font-weight: 690; line-height: 1.25; margin-block: 2px }
 .fact-list { margin-top: 6px }
 .fact-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 10px 0; border-top: 1px solid #edf0f1; font-size: .89rem }
@@ -392,8 +392,8 @@ a.performance-brand-card:hover { background: var(--surface); border-color: var(-
 .watchlist-table .stock-row .quote-value { grid-template-columns: minmax(0, 1fr) 65px; column-gap: 9px }
 .watchlist-table .stock-row .row-chevron { display: none }
 .menu-group h2 { margin-bottom: 5px }
-.menu-group a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 47px; padding-inline: 6px; border-bottom: 1px solid var(--line); font-size: .92rem; font-weight: 650 }
-.menu-group a > :last-child { color: var(--muted) }
+.menu-group :is(a, button) { width: 100%; text-align: left; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 47px; padding-inline: 6px; border-bottom: 1px solid var(--line); font-size: .92rem; font-weight: 650 }
+.menu-group :is(a, button) > :last-child { color: var(--muted) }
 footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 10px 0 18px; border-top: 1px solid var(--line) }
 footer img { flex: none; width: 95px; height: auto }
 footer p { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.5; text-align: right; word-break: keep-all }

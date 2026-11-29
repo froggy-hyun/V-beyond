@@ -1,0 +1,73 @@
+html:has(.site-tour[open]) { overflow: hidden }
+.shell[data-guiding="true"] { padding-bottom: min(52dvh, 320px) }
+.site-tour {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  color: inherit; background: transparent; overflow: hidden; overscroll-behavior: contain;
+}
+.site-tour::backdrop { background: rgb(15 31 30 / 54%) }
+.site-tour[data-guiding="true"]::backdrop { background: transparent }
+.site-tour:has(.tour-ring[hidden]) { background: rgb(15 31 30 / 54%) }
+.site-tour[open]:not([data-guiding="true"]) { display: grid; place-items: center; padding: 16px }
+.site-tour h2 { font-size: 1.16rem; line-height: 1.35; letter-spacing: -.035em; word-break: keep-all }
+.site-tour h2:focus { outline: none }
+.site-tour p { color: #49535a; font-size: .92rem; line-height: 1.55; word-break: keep-all }
+.tour-welcome, .tour-speech { background: #fff; box-shadow: 0 10px 36px rgb(10 29 26 / 16%) }
+.tour-welcome {
+  width: min(100%, 346px); padding: 24px 26px 12px; max-height: 100%; overflow: auto;
+  border-radius: 20px; text-align: center; animation: tour-appear 220ms ease-out both;
+}
+.tour-welcome img { width: 78px; height: 94px; object-fit: contain; margin: 0 auto 12px }
+.tour-welcome h2 { font-size: 1.32rem }
+.tour-welcome p { margin: 8px 0 20px }
+.tour-primary, .tour-secondary, .tour-skip, .tour-close {
+  display: inline-flex; justify-content: center; align-items: center; gap: 4px;
+  min-height: 44px; border-radius: 9px; font-size: .9rem; font-weight: 680;
+}
+.tour-primary { background: var(--accent); color: white; padding-inline: 17px }
+.tour-primary:hover { background: #006f60 }
+.tour-welcome button { width: 100% }
+.tour-skip, .tour-close { color: var(--muted) }
+.tour-skip:hover, .tour-close:hover, .tour-secondary:hover { background: var(--surface) }
+.tour-ring {
+  position: absolute; pointer-events: none; border-radius: 12px;
+  box-shadow: 0 0 0 3px #007e70, 0 0 0 200vmax rgb(15 31 30 / 54%);
+}
+.tour-ring::after {
+  content: ''; position: absolute; inset: -3px; border: 2px solid #a5fae4;
+  border-radius: inherit; animation: tour-pulse 1.8s ease-out infinite;
+}
+.tour-coach {
+  position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  width: min(calc(100% - 24px), 510px); display: flex; flex-direction: row-reverse; align-items: end; gap: 12px;
+}
+.tour-character { width: clamp(48px, 12vw, 84px); height: clamp(63px, 15vw, 110px); object-fit: contain; object-position: bottom; flex: none }
+.tour-speech {
+  position: relative; flex: 1; min-width: 0; padding: 12px 18px 14px;
+  border-radius: 18px 18px 18px 6px; animation: tour-appear 200ms ease-out both;
+}
+.tour-speech::before { content: ''; position: absolute; bottom: 21px; left: -10px; border: 6px solid transparent; border-right-color: white; border-left: 0; border-right-width: 11px }
+.tour-meta, .tour-controls { display: flex; align-items: center; justify-content: space-between }
+.tour-meta { min-height: 28px; font-size: .76rem; font-weight: 720; color: #00796a; font-variant-numeric: tabular-nums }
+.tour-close { min-width: 44px; margin: -7px -10px -5px 0 }
+.tour-speech p { margin: 6px 0 12px }
+.tour-controls { gap: 8px }
+.tour-controls .tour-primary { margin-left: auto }
+.tour-secondary { color: #485057; padding-inline: 8px }
+@keyframes tour-appear { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes tour-pulse { 0% { opacity: .85 } 85%, 100% { opacity: 0; inset: -10px } }
+@media (max-width: 420px) {
+  .tour-coach { gap: 9px; bottom: max(10px, env(safe-area-inset-bottom)) }
+  .tour-speech { padding: 8px 13px 10px }
+  .tour-speech h2 { font-size: 1.04rem }
+  .tour-speech p { font-size: .87rem }
+}
+@media (max-height: 520px) {
+  .tour-coach { bottom: max(6px, env(safe-area-inset-bottom)) }
+  .tour-speech { max-height: 52dvh; overflow-y: auto; padding-block: 4px }
+  .tour-speech p { margin: 2px 0 4px }
+  .tour-welcome img { height: 58px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-welcome, .tour-speech, .tour-ring::after { animation: none }
+}
